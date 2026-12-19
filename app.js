@@ -1,6 +1,41 @@
 const views = [...document.querySelectorAll('.view')];
 const navItems = [...document.querySelectorAll('[data-view]')];
 
+// Google Sheets 이벤트 수집 API. 비어 있으면 로컬 게임만 동작합니다.
+const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbznaol2jGzTOW0zo-2UUMezJOAGh7gPttverR5NrT75F4JBSA_gPHHUpkTAY4S_CGMZ/exec';
+const VISITOR_ID_KEY = 'return-earth-visitor-id';
+const createId = () => {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+};
+function getVisitorId() {
+  try {
+    let id = localStorage.getItem(VISITOR_ID_KEY);
+    if (!id) { id = createId(); localStorage.setItem(VISITOR_ID_KEY, id); }
+    return id;
+  } catch { return createId(); }
+}
+const visitorId = getVisitorId();
+const sessionId = createId();
+function trackEvent(eventType, data = {}) {
+  if (!SHEET_ENDPOINT) return;
+  const payload = {
+    event_type: eventType,
+    visitor_id: visitorId,
+    session_id: sessionId,
+    referrer: document.referrer || '',
+    ...data
+  };
+  fetch(SHEET_ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    keepalive: true
+  }).catch(() => {});
+}
+trackEvent('enter');
+
 function showView(name) {
   views.forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
   document.querySelectorAll('.mobile-nav-link').forEach((item) => item.classList.toggle('active', item.dataset.view === name));
@@ -132,6 +167,7 @@ function layoutZones() {
 
 function beginCatch() {
   if (!catchGame.product || catchGame.phase !== 'ready') return;
+  trackEvent('game_start', { product_id: catchGame.product.id });
   clearCatchTimers();
   catchGame.phase = 'playing'; catchGame.records = []; catchGame.score = 0; catchGame.combo = 0;
   catchGame.order = shuffled([...Array(CATCH_CONFIG.sticks).keys()]);
@@ -233,6 +269,11 @@ function showCatchResult() {
   const list = document.createElement('ol'); list.className = 'catch-round-list';
   catchGame.records.forEach((record) => { const row = document.createElement('li'); row.dataset.grade = record.grade; const mark = document.createElement('b'); mark.textContent = CATCH_CONFIG.marks[record.grade]; const time = document.createElement('span'); time.textContent = record.ms === null ? '-' : seconds(record.ms); row.append(mark, time); list.append(row); });
   rounds.append(list); catchPick.hidden = true; catchPlay.hidden = true; catchResult.hidden = false; catchGame.phase = 'done';
+  trackEvent('game_complete', {
+    product_id: catchGame.product.id,
+    score: catchGame.score,
+    attempts: catchGame.records
+  });
   try { localStorage.setItem('return-earth-catch-last', JSON.stringify({ score: catchGame.score, product: catchGame.product.id, records: catchGame.records, playedAt: new Date().toISOString() })); } catch { /* 저장이 막힌 브라우저에서도 결과는 표시한다. */ }
 }
 
@@ -247,11 +288,18 @@ catchStart.addEventListener('click', beginCatch);
 byId('catch-again').addEventListener('click', () => { resetCatch({ keepProduct: true }); beginCatch(); });
 byId('catch-share').addEventListener('click', async () => {
   const message = `나는 막대 잡기에서 ${catchGame.score}점을 달성했어! 너는 몇 점까지 가능해?`;
+  const shareCode = `score-${catchGame.score}-${Date.now().toString(36)}`;
+  trackEvent('share_created', { score: catchGame.score, product_id: catchGame.product?.id, share_code: shareCode });
   try {
     if (navigator.share) await navigator.share({ title: 'Return Earth · 막대 잡기', text: message });
     else await navigator.clipboard.writeText(message);
     byId('catch-share').textContent = '공유했어요';
   } catch { /* 공유를 취소해도 게임 결과는 유지한다. */ }
+});
+
+document.addEventListener('click', (event) => {
+  const ad = event.target.closest('[data-ad-id]');
+  if (ad) trackEvent('ad_click', { ad_id: ad.dataset.adId });
 });
 
 document.addEventListener('keydown', (event) => {
