@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f5f5" />
+    <title>Return Earth</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand nav-link" data-view="home" aria-label="Return Earth 홈">
+          <span class="brand-mark">↻</span>
+          <span>Return Earth</span>
+        </button>
+        <nav class="desktop-nav" aria-label="주요 메뉴">
+          <button class="nav-link" data-view="bins">도시 수거함</button>
+          <button class="nav-link" data-view="tokens">기업 회수 책임</button>
+          <button class="pill-button compact" data-view="tokens">에코토큰</button>
+        </nav>
+      </header>
+
+      <main id="main-content">
+        <section class="view active" id="view-home" aria-labelledby="home-title">
+          <div class="hero card">
+            <div class="hero-copy">
+              <span class="eyebrow">RETURN EARTH · 지구를 되돌리는 습관</span>
+              <h1 id="home-title">게임에서는 플라스틱을 잡고,<br />현실에서는 지구를 되돌려요.</h1>
+              <p>게임으로 가볍게 시작하고, 가까운 스마트 수거함에서 실제 에코토큰을 모아보세요.</p>
+              <div class="hero-actions">
+                <button class="primary-button" data-view="game">게임 시작하기 <span>→</span></button>
+                <button class="secondary-button" data-view="bins">플라스틱 회수 시작</button>
+              </div>
+            </div>
+            <div class="earth-illustration" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="earth"><span class="continent c-one"></span><span class="continent c-two"></span><span class="continent c-three"></span></div>
+              <span class="spark spark-one">+</span><span class="spark spark-two">+</span><span class="leaf leaf-one">◒</span><span class="leaf leaf-two">◓</span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card card"><div class="stat-icon">▣</div><div><span>오늘의 수거</span><strong>60 개</strong></div></article>
+            <article class="stat-card card"><div class="stat-icon token-icon">◈</div><div><span>에코토큰 · 누적</span><strong>6 개</strong></div></article>
+          </div>
+
+          <div class="notice card"><span class="notice-icon">✦</span><span>게임 점수와 실제 에코토큰은 다릅니다. 실제 수거량에 따라 에코토큰이 지급돼요.</span></div>
+
+          <section class="section-block">
+            <div class="section-heading"><h2>최근 활동</h2><button class="text-button" data-view="mypage">활동 기록 <span>→</span></button></div>
+            <div class="activity-grid">
+              <article class="activity-card card"><span class="activity-label">최근 수거량</span><strong>4개</strong><span class="trend up">↗ 지난주보다 2개 많아요</span></article>
+              <article class="activity-card card"><span class="activity-label">누적 에코토큰</span><strong>60 개</strong><span class="trend">실제 수거로 적립했어요</span></article>
+              <article class="activity-card card"><span class="activity-label">수거한 플라스틱 무게</span><strong>160g</strong><span class="trend">지구가 가벼워졌어요</span></article>
+              <article class="activity-card card highlight"><span class="activity-label">게임 최고 점수</span><strong>1,000점</strong><span class="trend">새 기록을 세워보세요</span></article>
+              <article class="activity-card card"><span class="activity-label">이번 달 참여 횟수</span><strong>12회</strong><span class="trend">꾸준히 참여 중이에요</span></article>
+              <article class="activity-card card"><span class="activity-label">기업 회수 기여</span><strong>3개 기업</strong><span class="trend">제품의 생산 기업에 전달됨</span></article>
+            </div>
+          </section>
+
+          <section class="callout card">
+            <div class="callout-icon">♻</div>
+            <div><strong>제품을 만든 기업이 회수까지 책임집니다.</strong><p>바코드로 제품을 확인하고 기업별 회수량을 투명하게 기록해요.</p></div>
+            <button class="circle-button" data-view="tokens" aria-label="기업 회수 책임 보기">→</button>
+          </section>
+        </section>
+
+        <section class="view" id="view-game" aria-labelledby="game-title">
+          <div class="page-heading"><span class="eyebrow">RETURN EARTH · REFLEX CHALLENGE</span><h1 id="game-title">막대 잡기</h1><p>막대가 떨어지면 그 줄을 바로 눌러요. 위에서 잡을수록 더 높은 점수를 받을 수 있어요.</p></div>
+          <div class="catch-game card" id="catch-game">
+            <div class="catch-pick" id="catch-pick">
+              <h2>어떤 상품으로 도전할래요?</h2>
+              <div class="product-options" id="product-options" role="group" aria-label="상품 선택"></div>
+              <p class="catch-hint">고른 상품이 막대가 됩니다. 막대는 총 5개이며 갈수록 빨라져요.</p>
+              <button class="primary-button full" id="catch-start" disabled>도전 시작하기</button>
+            </div>
+            <div class="catch-play" id="catch-play" hidden>
+              <div class="catch-hud"><div><span>점수</span><strong id="catch-score">0</strong></div><div class="catch-dots" id="catch-dots" aria-label="막대 진행 상황"></div><div class="catch-best"><span>최고 반응</span><strong id="catch-best">-</strong></div></div>
+              <div class="catch-field" id="catch-field" aria-label="막대를 잡는 게임 영역"></div>
+              <p class="catch-status" id="catch-status" role="status">막대가 떨어지면 해당 줄을 눌러요.</p>
+            </div>
+            <div class="catch-result" id="catch-result" hidden>
+              <span class="eyebrow">한 판 완료</span>
+              <div class="catch-result-mark" id="catch-result-mark">1</div>
+              <h2 id="catch-result-title">상품 · 0점</h2>
+              <p id="catch-result-copy">막대 5개 중 0개를 잡았어요.</p>
+              <div class="catch-rounds" id="catch-rounds"></div>
+              <div class="catch-result-actions"><button class="primary-button" id="catch-share">결과 공유</button><button class="secondary-button" id="catch-again">한 판 더</button></div>
+            </div>
+          </div>
+          <div class="info-card card"><span class="info-badge">i</span><p>게임 속 점수는 체험용 점수예요. 실제 에코토큰은 스마트 수거함에서 용기를 회수했을 때 지급됩니다.</p></div>
+        </section>
+
+        <section class="view" id="view-bins" aria-labelledby="bins-title">
+          <div class="page-heading"><span class="eyebrow">REAL COLLECTION</span><h1 id="bins-title">가까운 수거함을<br />찾아보세요.</h1><p>바코드가 있는 플라스틱 용기를 넣고 에코토큰을 받아요.</p></div>
+          <div class="map-card card"><div class="map-grid"></div><span class="map-pin pin-a">●</span><span class="map-pin pin-b">●</span><span class="map-pin pin-c">●</span><div class="map-location">현재 위치<br /><strong>서울숲 인근</strong></div></div>
+          <div class="bin-list">
+            <article class="bin-card card"><div class="bin-icon">▣</div><div class="bin-details"><strong>서울숲 스마트 수거함</strong><span>도보 3분 · 180m</span><div class="status available">이용 가능 · 78%</div></div><button class="circle-button bin-action" aria-label="서울숲 스마트 수거함 이용">→</button></article>
+            <article class="bin-card card"><div class="bin-icon">▣</div><div class="bin-details"><strong>성수 커뮤니티 스테이션</strong><span>도보 8분 · 520m</span><div class="status busy">혼잡 · 92%</div></div><button class="circle-button bin-action" aria-label="성수 커뮤니티 스테이션 이용">→</button></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-tokens" aria-labelledby="tokens-title">
+          <div class="page-heading"><span class="eyebrow">MY ECO TOKEN</span><h1 id="tokens-title">현실의 수거가<br />토큰이 됩니다.</h1><p>수거한 용기의 생산 기업과 적립 내역을 한눈에 확인하세요.</p></div>
+          <div class="token-balance card"><div><span>보유 에코토큰</span><strong>60 <small>토큰</small></strong></div><button class="primary-button">현금 전환 신청</button></div>
+          <div class="token-summary"><article class="card"><span>이번 달 수거량</span><strong>12개</strong></article><article class="card"><span>기업 회수 기여</span><strong>3곳</strong></article><article class="card"><span>절감한 플라스틱</span><strong>160g</strong></article></div>
+          <div class="section-heading"><h2>적립 내역</h2><button class="text-button">전체 보기 <span>→</span></button></div>
+          <div class="token-history card"><div><strong>서울숲 스마트 수거함</strong><span>오늘 · 페트병 4개</span></div><b>+4 토큰</b><div><strong>성수 커뮤니티 스테이션</strong><span>어제 · 세제 용기 1개</span></div><b>+3 토큰</b><div><strong>리턴어스 캠페인 보너스</strong><span>6월 12일</span></div><b>+2 토큰</b></div>
+        </section>
+
+        <section class="view" id="view-mypage" aria-labelledby="mypage-title">
+          <div class="page-heading"><span class="eyebrow">MY RETURN EARTH</span><h1 id="mypage-title">나의 참여 기록</h1><p>작은 수거가 모여 지구의 변화를 만들고 있어요.</p></div>
+          <div class="profile-card card"><div class="avatar">RE</div><div><strong>리턴어스 사용자</strong><span>12일째 함께하는 중</span></div><span class="profile-level">EARTH 02</span></div>
+          <div class="progress-card card"><div class="section-heading"><h2>이번 달 목표</h2><strong>12 / 20회</strong></div><div class="progress-track"><span style="width:60%"></span></div><p>8번 더 수거하면 ‘지구 지킴이’ 배지를 받을 수 있어요.</p></div>
+          <div class="menu-card card"><button>리워드 도전 <span>→</span></button><button>수거 활동 기록 <span>→</span></button><button>알림 및 설정 <span>→</span></button></div>
+        </section>
+      </main>
+
+      <nav class="mobile-nav" aria-label="모바일 메뉴">
+        <button class="mobile-nav-link active" data-view="home"><span>⌂</span>홈</button>
+        <button class="mobile-nav-link" data-view="game"><span>◉</span>게임</button>
+        <button class="mobile-nav-link" data-view="bins"><span>▣</span>수거함</button>
+        <button class="mobile-nav-link" data-view="tokens"><span>◈</span>에코토큰</button>
+        <button class="mobile-nav-link" data-view="mypage"><span>○</span>마이</button>
+      </nav>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

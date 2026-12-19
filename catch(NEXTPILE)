@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" id="font-css" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <title>막대 잡기</title>
+  <script>
+    // 강사와 수강생이 바꿀 이름, 문구, 항목, 색은 이 설정에 모았습니다.
+    // sheet: Google 시트 웹 앱 주소(…/exec). 비어 있으면 기록을 보내지 않습니다.
+    // pageTitle: 브라우저 탭 제목. 비어 있으면 게임 제목 | 가게 이름입니다.
+    // design: 글꼴과 모서리(px). Figma Make 디자인 시스템의 ‘Codex에 넘길 값’을 여기와 presets의 colors에 넣습니다.
+    // headroom: 막대 끝과 +100 칸 사이 빈 공간(0~1). 이 공간에서 잡아도 +100이라 값이 클수록 쉬워집니다.
+    const CONFIG = {
+      "game": "catch-bar",
+      "storagePrefix": "promo-catch-bar-v1",
+      "sheet": "",
+      "pageTitle": "",
+      "design": {
+        "font": {
+          "family": "Pretendard Variable",
+          "css": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        },
+        "radius": {
+          "button": 16,
+          "card": 24
+        }
+      },
+      "sticks": 5,
+      "fallMs": [
+        820,
+        760,
+        700,
+        640,
+        580
+      ],
+      "delayMs": [
+        500,
+        1800
+      ],
+      "wrongTapMs": 600,
+      "headroom": 0.15,
+      "grades": [
+        {
+          "id": "lightning",
+          "zone": 0.2
+        },
+        {
+          "id": "fast",
+          "zone": 0.45
+        },
+        {
+          "id": "good",
+          "zone": 0.7
+        }
+      ],
+      "points": {
+        "lightning": 100,
+        "fast": 70,
+        "good": 40,
+        "close": 10,
+        "miss": 0
+      },
+      "presets": [
+        {
+          "id": "my_shop",
+          "industry": "내 가게",
+          "brand": "가게 이름",
+          "logo": "",
+          "title": "게임 제목을\n적어 주세요",
+          "subtitle": "손님에게 보여 줄 소개 문구를 한두 문장으로 적어요.",
+          "image": "",
+          "colors": {
+            "page": "#ffffff",
+            "paper": "#ffffff",
+            "ink": "#191f28",
+            "muted": "#6b7684",
+            "wash": "#f2f4f6",
+            "hero": "#333d4b",
+            "heroGlow": "#e0e2e4",
+            "heroInk": "#ffffff",
+            "accent": "#333d4b",
+            "action": "#333d4b",
+            "actionInk": "#ffffff",
+            "art": "#d1d6db",
+            "artAlt": "#b0b8c1"
+          },
+          "category": "게임 한 줄 소개",
+          "gameTitle": "막대 잡기",
+          "badge": "막대 5개",
+          "start": "게임 시작",
+          "rules": "막대가 떨어지면 그 줄을 바로 눌러요. 높은 칸에서 잡을수록 점수가 높고, 갈수록 빨라져요.",
+          "marks": {
+            "lightning": "번개 손",
+            "fast": "빠름",
+            "good": "좋아요",
+            "close": "아슬아슬",
+            "miss": "놓침"
+          },
+          "resultLabel": "나의 막대 잡기 기록",
+          "scoreUnit": "점",
+          "resultCopy": "막대 {total}개 중 {caught}개를 잡았어요.\n친구에게 이 점수를 넘어 보라고 해 보세요.",
+          "shareText": "어떤 상품으로 내 점수를 넘어 볼래?",
+          "incomingTitle": "친구의 점수가 도착했어요",
+          "incomingAction": "내 기록 도전",
+          "incomingCopy": "친구는 {product} {score}점 · 내 상품으로 도전해 보세요.",
+          "pickLabel": "어떤 상품으로 도전할래요?",
+          "products": [
+            {
+              "id": "item_1",
+              "label": "상품 1",
+              "mark": "1",
+              "image": "",
+              "color": "#8b95a1",
+              "shape": "round"
+            },
+            {
+              "id": "item_2",
+              "label": "상품 2",
+              "mark": "2",
+              "image": "",
+              "color": "#b0b8c1",
+              "shape": "corner"
+            },
+            {
+              "id": "item_3",
+              "label": "상품 3",
+              "mark": "3",
+              "image": "",
+              "color": "#6b7684",
+              "shape": "tab"
+            }
+          ],
+          "ad": {
+            "title": "광고 제목을 적어요\n가게 소식이나 이벤트",
+            "copy": "손님에게 알리고 싶은 소식을 한 줄로 적어요.",
+            "image": "",
+            "mark": "AD",
+            "seconds": 3,
+            "cta": "버튼 글자를 적어요",
+            "link": ""
+          }
+        }
+      ],
+      "loadingMs": 900,
+      "configVersion": "v4",
+      "showPresetSwitch": false,
+      "showOperatorView": false,
+      "ui": {
+        "back": "세 게임 비교",
+        "demo": "",
+        "presets": "예시 업종 바꿔 보기",
+        "share": "결과 공유",
+        "again": "한 판 더",
+        "start": "도전 시작하기",
+        "home": "처음 화면으로",
+        "loading": "점수를 모으고 있어요",
+        "operator": "운영자 보기",
+        "footer": "이 브라우저에만 완료 기록을 남겨요.",
+        "complete": "한 판 완료",
+        "noEntry": "한 판이 끝나면 이 판의 기록 한 건이 보여요.",
+        "storageError": "이 브라우저에서 기록을 저장할 수 없어요.",
+        "shared": "공유했어요.",
+        "shareCancelled": "공유를 취소했어요.",
+        "copied": "이벤트 링크를 복사했어요.",
+        "localCopied": "파일 링크를 복사했어요. 다른 기기에서는 배포 링크를 써요.",
+        "manual": "링크를 길게 누르거나 선택해서 복사해 주세요.",
+        "localManual": "파일 주소예요. 다른 기기에서는 배포 링크를 써요.",
+        "copyLabel": "복사할 이벤트 링크",
+        "savedFail": "게임은 끝났어요. 이 브라우저에서 기록을 저장할 수 없었어요.",
+        "pickHint": "고른 메뉴가 막대가 돼요. 메뉴마다 규칙은 같아요.",
+        "legacyIncomingCopy": "친구 기록 {score}점 · 내 제품을 골라 도전해 보세요.",
+        "reducedIntro": "움직임 줄이기 · 불이 켜진 줄을 바로 눌러요.",
+        "keysHint": "PC에서는 숫자 1~{n} 키로도 잡아요.",
+        "hudScore": "점수",
+        "hudBest": "최고 반응",
+        "go": "시작!",
+        "gameOver": "게임 끝!",
+        "wrongTap": "헛손질!",
+        "combo": "{n}연속",
+        "liveSignal": "{n}번 막대가 떨어져요!",
+        "seconds": "{s}초",
+        "roundsTitle": "막대별 기록",
+        "adTag": "광고",
+        "adWait": "{s}초 뒤 결과 보기",
+        "adDone": "결과 보기",
+        "adNoLink": "버튼을 누른 기록만 남겼어요. 이동할 주소는 아직 비어 있어요.",
+        "footerSheet": "고른 상품, 점수, 누른 버튼만 통계로 모아요. 이름과 연락처는 받지 않아요."
+      },
+      "showBack": false
+    };
+  </script>
+  <style>
+.is-hidden,[hidden]{display:none!important}
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:var(--font,"Pretendard Variable"),"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-synthesis:none}
+body{margin:0;min-width:280px;color:var(--ink);background:var(--page);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+button,a,input,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+a{color:inherit}
+svg{display:block;width:100%;height:auto}
+.shell{width:min(100% - 36px,440px);margin-inline:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.back{text-decoration:none;font-size:.78rem;font-weight:750;display:inline-flex;align-items:center;gap:7px}
+.back::before{content:"←";font-size:1rem}
+.demo{font-size:.71rem;font-weight:750;text-align:right;color:var(--muted)}
+.presets{margin:14px 0 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.presets strong{font-size:.77rem}
+.switches{padding:3px;display:flex;gap:3px;flex-wrap:wrap;border-radius:15px;background:var(--wash)}
+.switches button{color:var(--ink);background:transparent;border:0;border-radius:12px;padding:8px 11px;font-size:.76rem;font-weight:750;min-height:36px}
+.switches button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.depth{position:relative;isolation:isolate;border-radius:28px;overflow:hidden}
+.layout{display:grid;gap:14px;align-items:start}
+.board{min-width:0;min-height:0;background:var(--paper);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:28px;padding:20px}
+.board-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.board-header h2{margin:0;font-size:1.11rem;line-height:1.3;letter-spacing:-.035em}
+.badge{border-radius:100px;background:var(--wash);font-size:.69rem;padding:4px 9px;font-weight:780;white-space:nowrap}
+.play-area{display:grid;gap:13px}
+.primary,.secondary{border:0;border-radius:var(--r-btn,14px);min-height:49px;padding:10px 16px;font-weight:800}
+.primary{color:var(--actionInk);background:var(--action);width:100%}
+.primary:not(:disabled):hover{filter:brightness(1.12)}
+.primary:disabled{opacity:.57}
+.secondary{color:var(--ink);background:var(--wash)}
+.secondary:hover,.switches button:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.hint,.status{font-size:.81rem;color:var(--muted);margin:0}
+.result{min-width:0}
+.result-card{min-width:0;margin:4px auto 0;background:var(--hero);color:var(--heroInk);position:relative;isolation:isolate;overflow:hidden;min-height:242px;border-radius:22px;padding:21px;display:flex;flex-direction:column;justify-content:center;text-align:center;animation:card-in .48s cubic-bezier(.17,.78,.36,1.1) both}
+.result-card::before,.result-card::after{content:"";position:absolute;z-index:-1;width:205px;aspect-ratio:1;border-radius:50%;border:1px solid var(--heroInk);opacity:.22;box-shadow:0 0 0 13px var(--heroGlow),0 0 0 14px var(--heroInk),0 0 0 31px var(--heroGlow),0 0 0 32px var(--heroInk);pointer-events:none}
+.result-card::before{left:-139px;top:-143px}
+.result-card::after{right:-144px;bottom:-144px}
+@keyframes card-in{from{opacity:0;transform:translateY(12px) scale(.96) rotate(-1deg)}to{opacity:1;transform:none}}
+.result-eye{font-size:.72rem;font-weight:850;letter-spacing:.07em}
+.mark{font-size:2.5rem;line-height:1.3;margin:8px auto 3px}
+.result-card h3{margin:4px 0 5px;font-size:clamp(1.65rem,6.2vw,1.8rem);line-height:1.14;letter-spacing:-.052em;text-wrap:balance}
+.result-card p{margin:5px auto 12px;max-width:33ch;font-size:.88rem;white-space:pre-line}
+.result-card small{font-size:.68rem;font-weight:680;margin-top:5px}
+.result-extra{margin:12px 0 0}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 6px}
+.manual-copy{font-size:.8rem}
+.manual-copy input{width:100%;min-width:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:8px;color:var(--ink);background:var(--paper)}
+.operator{margin:15px 0 24px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:var(--paper);padding:10px 14px;border-radius:12px;font-size:.81rem}
+.operator summary{font-weight:800;cursor:pointer}
+.operator pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);padding:10px;border-radius:8px;margin:8px 0 2px;font-size:.76rem}
+.footer{margin:0 0 24px;color:var(--muted);font-size:.71rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.incoming{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 14px;padding:13px 16px;border-radius:16px;background:var(--wash);border:1px solid var(--accent)}
+.incoming h2{font-size:1rem;margin:0}
+.incoming p{font-size:.82rem;margin:3px 0 0}
+.pick-context{display:grid;gap:7px;margin:0;padding:9px 10px 10px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:13px}
+.pick-context legend{font-size:.79rem;font-weight:760;padding:0 5px}
+.pick-options{display:flex;gap:6px;flex-wrap:wrap}
+.pick-options button{border:1px solid transparent;border-radius:9px;padding:7px 9px;min-height:35px;background:var(--wash);color:var(--ink);font-size:.78rem;font-weight:750}
+.pick-options button[aria-pressed=true]{background:var(--action);color:var(--actionInk)}
+.next-note{background:var(--wash);padding:10px 12px;border-radius:12px;margin:0;font-size:.87rem}
+@media(max-width:410px){.incoming{flex-wrap:wrap;gap:5px}}
+.pick-context:disabled .pick-options button{opacity:.62}
+.pick-context:disabled .pick-options button[aria-pressed=true]{opacity:1}
+/* 화면 구성: 한 화면에 한 가지(소개 → 게임 → 잠깐 → 결과). 화면 전환은 main의 data-step 값으로 정한다.
+   네모칸(.slot)은 수강생이 이미지를 넣는 자리다. CONFIG의 image에 주소를 넣으면 그 이미지가, 비어 있으면 mark 글자가 크게 보인다.
+   모양은 흰 바탕(page) + 회색 면(wash) + 가게 색(accent) 하나로 정리한다. 그림자·테두리 대신 면으로 나눈다.
+   아래 규칙이 위 기본 모양을 덮는다. */
+body{min-height:100svh;background:var(--page);--sub:color-mix(in srgb,var(--ink) 76%,var(--paper));--line:color-mix(in srgb,var(--ink) 9%,var(--paper));--pick:color-mix(in srgb,var(--accent) 8%,var(--paper));--bad:#e03144}
+.shell{width:min(100% - 40px,440px)}
+.topline{min-height:52px;border-bottom:0}
+.back{color:var(--ink)}
+.demo{color:var(--muted);font-weight:500}
+#app:not([data-step=intro]) .back{visibility:hidden}
+.back::before,.step-back::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.layout{display:block}
+#app .intro,#app .board,#app .loading{display:none}
+#app[data-step=intro] .intro{display:flex}
+#app[data-step=play] .board,#app[data-step=result] .board{display:block}
+#app[data-step=loading] .loading{display:flex}
+#app[data-step=result] .board-header{display:none}
+#app[data-step=play] .board,#app[data-step=result] .board{min-height:calc(100svh - 112px)}
+.intro,.board,.loading{animation:step-in .3s cubic-bezier(.2,.7,.3,1) both}
+@keyframes step-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slot{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:var(--r-card,24px);background:var(--wash)}
+.slot img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.slot-mark{font-size:clamp(2.6rem,12vw,3.4rem);line-height:1;color:var(--accent)}
+.intro{min-height:calc(100svh - 112px);flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px 0 20px}
+.intro-brand{margin:0;display:flex;align-items:center;gap:8px;font-size:.94rem;font-weight:600;color:var(--accent)}
+.brand-logo{flex:none;width:28px;height:28px;border-radius:8px}
+.intro h1{margin:8px 0 12px;font-size:1.75rem;font-weight:700;line-height:1.36;letter-spacing:-.03em;color:var(--ink);white-space:pre-line}
+.intro-sub{margin:0;max-width:32ch;font-size:1.0625rem;font-weight:400;line-height:1.55;color:var(--sub);white-space:pre-line}
+.intro-art{width:100%;margin:28px 0 24px}
+.intro-art .art{width:80%;animation:art-in .5s .08s cubic-bezier(.2,.8,.3,1) both}
+@keyframes art-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.art .a{fill:var(--accent)}
+.art .t{fill:color-mix(in srgb,var(--accent) 22%,var(--paper))}
+.art .w{fill:var(--paper)}
+.art .d{fill:var(--artAlt)}
+.art .ck{fill:var(--art)}
+.art .k{fill:var(--ink);stroke:var(--paper);stroke-width:5}
+.art .kt{fill:var(--paper);font-size:15px;font-weight:800;letter-spacing:-.02em}
+.art .ml,.art .cr,.art .ln{fill:none;stroke-linecap:round}
+.art .ml{stroke:color-mix(in srgb,var(--accent) 35%,var(--paper));stroke-width:4}
+.art .cr{stroke:color-mix(in srgb,var(--art) 68%,var(--ink));stroke-width:2}
+.art .ln{stroke:var(--line);stroke-width:3}
+.intro-chip{position:absolute;top:14px;left:14px;padding:6px 12px;border-radius:100px;background:var(--paper);color:var(--sub);font-size:.8125rem;font-weight:600;white-space:nowrap}
+.intro .incoming{display:block;width:100%;margin:0 0 16px;text-align:left;background:var(--pick);border:0;border-radius:18px;padding:16px 18px;box-shadow:none}
+.intro .incoming h2{font-size:1rem;font-weight:700;color:var(--accent)}
+.intro .incoming p{margin-top:4px;font-size:.9375rem;color:var(--sub)}
+.start,.primary{position:sticky;bottom:max(16px,env(safe-area-inset-bottom));z-index:2;width:100%;min-height:56px;border:0;border-radius:var(--r-btn,16px);padding:12px 20px;background:var(--action);color:var(--actionInk);font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;box-shadow:none;transition:transform .12s,background .15s}
+.start:hover,.primary:not(:disabled):hover{filter:none;background:color-mix(in srgb,var(--action) 88%,#000)}
+.start:active,.primary:not(:disabled):active{transform:scale(.98)}
+.primary:disabled{opacity:1;background:color-mix(in srgb,var(--action) 28%,var(--paper));color:var(--paper)}
+.secondary,.secondary:hover{min-height:56px;border:0;border-radius:var(--r-btn,16px);background:var(--wash);color:var(--sub);font-size:1.0625rem;font-weight:600;box-shadow:none}
+.secondary:hover{background:var(--line)}
+.intro .presets{margin:20px 0 0;flex-direction:column;gap:8px}
+.presets strong{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.switches{padding:4px;border-radius:12px;background:var(--wash);box-shadow:none}
+.switches button{border-radius:9px;padding:7px 12px;color:var(--muted);font-size:.875rem;font-weight:600}
+.switches button:hover{box-shadow:none;background:transparent;color:var(--ink)}
+.switches button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.board{background:transparent;border:0;border-radius:0;padding:0 0 8px}
+.board-header{gap:10px;min-height:44px;margin-bottom:8px}
+.board-header h2{flex:1;text-align:center;font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.badge{padding:5px 10px;background:var(--wash);color:var(--muted);font-size:.75rem;font-weight:600}
+.step-back{flex:none;width:40px;height:40px;margin-left:-8px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0 0 0 4px}
+.step-back:hover{background:var(--wash)}
+.play-area{gap:20px}
+.hint{text-align:left;font-size:.875rem}
+.pick-context{border:0;padding:0;margin:0;min-width:0;text-align:left}
+.pick-context legend{float:left;width:100%;margin:8px 0 20px;padding:0;font-size:1.5rem;font-weight:700;line-height:1.38;letter-spacing:-.03em;color:var(--ink)}
+.pick-options,.duel-choices{display:grid;grid-template-columns:1fr;gap:8px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+.pick-options button,.duel-choice{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:60px;padding:14px 20px;border:0;border-radius:16px;background:var(--wash);color:var(--ink);font-size:1.0625rem;font-weight:500;text-align:left;box-shadow:none;transition:background .15s,box-shadow .15s,color .15s}
+.pick-options button:not(:disabled):hover,.duel-choice:not(:disabled):hover{background:var(--line)}
+.pick-options button[aria-pressed=true],.duel-choice[data-chosen=true]{background:var(--pick);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 2px var(--accent)}
+.pick-options.tiles{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px}
+.pick-options.tiles button{flex-direction:column;justify-content:flex-start;gap:10px;min-height:0;padding:10px 10px 14px;border-radius:20px;text-align:center;font-size:.9375rem;font-weight:600}
+.pick-options.tiles button::before{display:none}
+.pick-options.tiles button[aria-pressed=true]{background:var(--pick);box-shadow:inset 0 0 0 2px var(--accent)}
+.pick-options.tiles .slot{width:100%;border-radius:14px;background:var(--paper)}
+.pick-options.tiles .slot-mark{font-size:2.2rem}
+.result-card{background:transparent;color:var(--ink);border:0;border-radius:0;padding:8px 0 0;min-height:0;justify-content:flex-start;box-shadow:none;animation:result-in .4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes result-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-card::before,.result-card::after{display:none}
+.result-eye{color:var(--muted);font-size:.9375rem;font-weight:600;letter-spacing:0}
+.result-card .mark{width:min(100%,280px);margin:16px auto 22px;line-height:1}
+.result-card .slot-mark{font-size:5rem}
+.result-card h3{margin:0;color:var(--ink);font-size:1.625rem;font-weight:700;line-height:1.35;letter-spacing:-.03em}
+.result-card p{margin:10px auto 0;font-size:1rem;line-height:1.6;color:var(--sub)}
+.result-card small{margin-top:10px;color:var(--muted)}
+.result-extra{margin:24px 0 0}
+.next-note{margin:0;background:var(--wash);color:var(--ink);border-radius:16px;padding:16px 18px;text-align:left;font-size:.9375rem;font-weight:500}
+.result-actions{grid-template-columns:1fr;gap:8px;width:100%;margin:24px auto 8px}
+.status,.footer{text-align:center}
+.status{font-size:.875rem}
+.manual-copy input{padding:12px 14px;border-color:var(--line);border-radius:12px}
+.operator{border:0;border-radius:16px;background:var(--wash);padding:12px 16px}
+.operator pre{background:var(--paper)}
+.loading{min-height:60svh;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.loading-brand{font-size:.94rem;font-weight:600;color:var(--accent)}
+.loading-check{width:44px;height:44px;border-radius:50%;background:var(--accent);position:relative;animation:check-pop .5s .1s cubic-bezier(.2,.8,.3,1.4) both}
+.loading-check::after{content:"";position:absolute;left:16px;top:10px;width:9px;height:17px;border:solid var(--paper);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.loading-text{font-size:1.25rem;font-weight:700;color:var(--ink)}
+@keyframes check-pop{from{transform:scale(0)}to{transform:scale(1)}}
+/* 막대 잡기: 메뉴를 고른 뒤 게임 판으로 넘어간다(play-area의 data-phase: pick → game). 판은 회색 면, 막대는 고른 제품의 color */
+.play-area[data-phase=pick] .arcade,.play-area[data-phase=pick] .arcade-status{display:none}
+.play-area[data-phase=game] .pick-context,.play-area[data-phase=game] .primary,.play-area[data-phase=game]>.hint{display:none}
+.arcade{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;padding:0 2px 14px}
+.hud-item{display:grid;gap:5px;line-height:1}
+.hud-item:last-child{text-align:right}
+.hud-item small{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.hud-item b{font-size:1.625rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hud-item:last-child b{font-size:1.0625rem;font-weight:600}
+.hud-item b.bump{animation:bump .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.18);color:var(--accent)}}
+.hud-dots{display:flex;gap:6px;padding-bottom:4px}
+.hud-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.hud-dots i[data-grade]{background:var(--accent)}
+.hud-dots i[data-grade=miss]{background:var(--bad)}
+.field{position:relative;display:grid;grid-template-columns:repeat(var(--lanes),1fr);height:min(58svh,500px);border-radius:var(--r-card,24px);overflow:hidden;padding-left:30px;background:var(--wash);touch-action:manipulation;cursor:pointer}
+.lane{position:relative;display:flex;justify-content:center}
+.lane{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+.lane::before{content:"";position:absolute;z-index:3;top:10px;left:50%;width:20px;height:6px;margin-left:-10px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,var(--wash))}
+.lane::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent 50%);opacity:0;pointer-events:none}
+.lane.tap::after{animation:tap .35s ease-out}
+@keyframes tap{from{opacity:1}}
+.stick{position:absolute;top:16px;width:min(28px,46%);height:32%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;border-radius:14px;background:var(--product-color,var(--accent));box-shadow:inset 0 -6px 0 color-mix(in srgb,#000 7%,transparent),inset 0 0 0 1px color-mix(in srgb,#000 6%,transparent);transform-origin:50% 0;will-change:transform;animation:sway 2.6s ease-in-out infinite}
+.stick[data-shape=corner]{border-radius:6px 14px 6px 14px}
+.stick[data-shape=tab]{border-radius:14px 14px 6px 6px}
+.stick-mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--paper);font-size:.7rem;line-height:1;color:var(--ink)}
+.lane:nth-child(2n) .stick{animation-delay:-1.1s}
+.lane:nth-child(3n) .stick{animation-delay:-.5s}
+@keyframes sway{50%{rotate:2deg}}
+.lane[data-state] .stick{animation:none}
+.lane[data-state=caught] .stick{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent)}
+.lane[data-grade=lightning] .stick{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent),0 0 0 11px color-mix(in srgb,var(--accent) 18%,transparent)}
+.lane[data-state=missed] .stick{opacity:0;transition:opacity .2s .1s}
+.lane-key{position:absolute;z-index:1;bottom:12px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:.875rem;font-weight:700;color:var(--muted);background:var(--paper)}
+.lane[data-state=caught] .lane-key{background:var(--accent);color:#fff}
+.lane[data-state=missed] .lane-key{background:var(--bad);color:#fff}
+.arcade[data-motion=reduced] .lane[data-state=falling]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.arcade[data-motion=reduced] .lane[data-state=falling] .stick{transform:translateY(18px)}
+.arcade[data-stun] .field{animation:stun .3s;box-shadow:inset 0 0 0 2px var(--bad)}
+@keyframes stun{25%{translate:-6px 0}75%{translate:6px 0}}
+.arcade.shake{animation:shake .3s}
+@keyframes shake{30%{translate:0 4px}60%{translate:0 -2px}}
+.banner{position:absolute;z-index:4;inset:0;display:grid;place-items:center;pointer-events:none}
+.banner span{font-size:clamp(3rem,17vw,4.5rem);font-weight:800;letter-spacing:-.04em;color:var(--ink);animation:banner .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes banner{from{opacity:0;transform:scale(1.5)}}
+.pop{position:absolute;z-index:3;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:100px;background:var(--paper);font-size:.875rem;font-weight:700;color:var(--ink);box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 10%,transparent);pointer-events:none;animation:pop .9s ease-out both}
+.pop[data-tone=lightning]{background:var(--accent);color:#fff}
+.pop[data-tone=fast]{color:var(--accent)}
+.pop[data-tone=bad]{color:var(--bad)}
+@keyframes pop{from{opacity:0;translate:0 10px;scale:.7}20%{opacity:1;translate:0 0;scale:1.08}to{opacity:0;translate:0 -40px;scale:1}}
+.arcade-status{margin:0;min-height:1.3em;text-align:center;font-size:.875rem;font-weight:500;color:var(--muted)}
+.rounds{margin:0;padding:16px;border-radius:var(--r-card,20px);background:var(--wash)}
+.rounds-title{margin:0 0 12px;text-align:left;font-size:.875rem;font-weight:600;color:var(--sub)}
+.rounds-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.rounds-list li{display:grid;gap:3px;justify-items:center;padding:10px 4px;border-radius:12px;background:var(--paper);font-size:.75rem;color:var(--muted)}
+.rounds-list b{font-size:.8125rem;font-weight:700;color:var(--ink)}
+.rounds-list li[data-grade=miss] b{color:var(--bad)}
+.zones{position:absolute;inset:0;pointer-events:none}
+.zone{position:absolute;left:0;right:0;padding:4px 0 0 4px;border-top:1px dashed color-mix(in srgb,var(--ink) 12%,transparent);font-size:.625rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.zone[data-grade=lightning]{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+.arcade[data-motion=reduced] .zones{display:none}
+/* 결과 직전 광고(main의 data-step=ad): 가게 로고·이름, 광고 표시, 큰 그림, 제목, 몇 초 뒤 열리는 결과 보기 버튼 */
+#app .ad{display:none}
+#app[data-step=ad] .ad{display:flex}
+.ad{min-height:calc(100svh - 112px);flex-direction:column;gap:14px;padding:12px 0 20px;animation:step-in .3s cubic-bezier(.2,.7,.3,1) both}
+.ad-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ad-brand{margin:0;display:flex;align-items:center;gap:8px;font-size:.94rem;font-weight:600;color:var(--ink)}
+.ad-tag{flex:none;padding:4px 8px;border-radius:6px;background:var(--wash);color:var(--muted);font-size:.75rem;font-weight:700}
+.ad-art{aspect-ratio:8/5;margin-top:6px}
+.ad h2{margin:8px 0 0;font-size:1.5rem;font-weight:700;line-height:1.38;letter-spacing:-.03em;color:var(--ink);white-space:pre-line}
+.ad-copy{margin:0;font-size:1rem;line-height:1.55;color:var(--sub)}
+.ad .secondary{margin-top:auto}
+.ad .secondary:disabled{opacity:.6}
+.ad-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:6px;padding:12px 20px;border-radius:var(--r-btn,16px);background:var(--action);color:var(--actionInk);font-size:1.0625rem;font-weight:700;text-decoration:none}
+.ad-cta:hover{background:color-mix(in srgb,var(--action) 88%,#000)}
+.ad-note{margin:0;min-height:1.2em;font-size:.8125rem;color:var(--muted)}
+/* 게임 중에는 판이 화면 위부터 아래까지 쓴다(PC·휴대폰 모두). 위 머리(52px)를 뺀 높이를 보드가 갖고, 점수줄·안내 줄을 뺀 나머지를 판이 다 채운다 */
+#app[data-step=play] .board:has(.play-area[data-phase=game]){display:flex;flex-direction:column;height:calc(100svh - 52px);min-height:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.play-area[data-phase=game]{flex:1;min-height:0;display:flex;flex-direction:column}
+.play-area[data-phase=game] .arcade{flex:1;min-height:0;display:flex;flex-direction:column}
+.play-area[data-phase=game] .field{flex:1;height:auto;min-height:280px}
+#app[data-step=play]:has(.play-area[data-phase=game]) .footer{display:none} /* 기록 안내 줄은 시작·결과 화면에서만, 게임 중엔 스크롤이 생기지 않게 */
+  </style>
+</head>
+<body>
+  <main class="shell" id="app" data-step="intro">
+    <header class="topline"><a class="back" id="back" href="/projects/promo-class"></a><span class="demo" id="demo"></span></header>
+    <div class="layout">
+      <section class="intro" id="intro" aria-labelledby="title">
+        <p class="intro-brand" id="brand"></p>
+        <h1 id="title"></h1>
+        <p class="intro-sub" id="subtitle"></p>
+        <div class="intro-art slot">
+          <span class="intro-chip" id="category"></span><img id="cover" alt="" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 220 170" fill="none">
+  <rect class="t" x="20" y="20" width="180" height="10" rx="5"/>
+  <rect class="t" x="36" y="30" width="18" height="62" rx="9"/><rect class="t" x="70" y="30" width="18" height="62" rx="9"/>
+  <rect class="t" x="138" y="30" width="18" height="62" rx="9"/><rect class="t" x="172" y="30" width="18" height="62" rx="9"/>
+  <path class="ml" d="M113 38v8M113 52v8"/>
+  <rect class="a" x="104" y="70" width="18" height="62" rx="9"/><circle class="w" cx="113" cy="121" r="5"/>
+  <rect class="w" x="33" y="146" width="24" height="16" rx="6"/><rect class="w" x="67" y="146" width="24" height="16" rx="6"/>
+  <rect class="a" x="101" y="146" width="24" height="16" rx="6"/>
+  <rect class="w" x="135" y="146" width="24" height="16" rx="6"/><rect class="w" x="169" y="146" width="24" height="16" rx="6"/>
+</svg></div>
+        </div>
+        <aside class="incoming" id="incoming" aria-labelledby="incoming-title" hidden>
+          <h2 id="incoming-title"></h2><p id="incoming-copy"></p>
+        </aside>
+        <button type="button" class="start" id="start"></button>
+        <nav class="presets" id="preset-switch" aria-labelledby="preset-label">
+          <strong id="preset-label"></strong><div class="switches" id="preset-buttons"></div>
+        </nav>
+      </section>
+      <section class="board" id="play-board" aria-labelledby="game-title">
+        <div class="board-header"><button type="button" class="step-back" id="step-back"></button><h2 id="game-title"></h2><span class="badge" id="game-badge"></span></div>
+        <div class="play-area" id="play"></div>
+        <section class="result" id="result" aria-labelledby="result-title" hidden>
+          <div class="result-card">
+            <div class="result-eye" id="result-eye"></div><div class="mark slot" id="result-mark" aria-hidden="true"></div>
+            <h3 id="result-title" tabindex="-1"></h3><p id="result-copy"></p><small id="result-demo"></small>
+          </div>
+          <div class="result-extra" id="result-extra" hidden></div>
+          <div class="result-actions"><button type="button" class="primary" id="share"></button><button type="button" class="secondary" id="again"></button></div>
+          <div class="manual-copy" id="manual-copy" hidden><label for="share-url" id="copy-label"></label><input id="share-url" type="text" readonly></div>
+          <p class="status" id="share-status" role="status"></p>
+        </section>
+      </section>
+      <div class="loading" id="loading" role="status"><span class="loading-brand" id="loading-brand"></span><span class="loading-check" aria-hidden="true"></span><span class="loading-text" id="loading-text"></span></div>
+      <section class="ad" id="ad" aria-labelledby="ad-title">
+        <div class="ad-top"><p class="ad-brand" id="ad-brand"></p><span class="ad-tag" id="ad-tag"></span></div>
+        <div class="ad-art slot" id="ad-art" aria-hidden="true"></div>
+        <h2 id="ad-title"></h2><p class="ad-copy" id="ad-copy"></p>
+        <a class="ad-cta" id="ad-cta" href="#" target="_blank" rel="noopener"></a><p class="ad-note" id="ad-note" role="status"></p>
+        <button type="button" class="secondary" id="ad-next"></button>
+      </section>
+    </div>
+    <details class="operator" id="operator"><summary id="operator-label"></summary><pre id="preview"></pre></details>
+    <p class="footer" id="footer"></p>
+  </main>
+  <script>
+    function gradeFor(fallen) {
+      // 잡은 순간 막대 끝이 바닥까지 얼마나 내려왔는지(0~1)로 등급을 정합니다. 위 칸(작은 값)일수록 점수가 큽니다.
+      // headroom: 막대 끝과 첫 칸 사이의 빈 공간(0~1). 이 공간에서 잡아도 가장 높은 점수라서, 막 떨어지기 시작할 때 숨 돌릴 틈이 생깁니다.
+      const room = CONFIG.headroom || 0;
+      const past = Math.max(0, (fallen - room) / (1 - room));
+      return CONFIG.grades.find((grade) => past <= grade.zone)?.id ?? "close";
+    }
+
+    function fallMsFor(turn) {
+      // 막대마다 떨어지는 시간이 줄어 점점 빨라집니다. 목록이 막대 수보다 짧으면 마지막 값을 씁니다.
+      const list = [].concat(CONFIG.fallMs);
+      return list[Math.min(turn, list.length - 1)];
+    }
+
+    function shuffled(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function seconds(ms) {
+      return ui.seconds.replace("{s}", (ms / 1000).toFixed(2));
+    }
+
+    function renderGame() {
+      const play = byId("play");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const currentVersion = version;
+      const total = CONFIG.sticks;
+      const order = shuffled([...Array(total).keys()]);
+      const records = [];
+      let product;
+      let running = false;
+      let live = null;
+      let stunnedUntil = 0;
+      let frame;
+      let timer;
+      let combo = 0;
+      let score = 0;
+      play.dataset.phase = "pick";
+
+      // 1단계: 메뉴 고르기
+      const pick = el("fieldset", "pick-context");
+      const options = el("div", "pick-options tiles");
+      pick.append(el("legend", "", preset.pickLabel), options, el("p", "hint", ui.pickHint));
+      const start = action(preset.start, "primary", begin);
+      start.disabled = true;
+      for (const item of preset.products) {
+        const option = action("", "", () => {
+          if (phase !== "ready") return;
+          product = item;
+          for (const control of options.children) control.setAttribute("aria-pressed", String(control === option));
+          start.disabled = false;
+        });
+        option.append(fillSlot(el("span", "slot"), item.image, item.mark), el("span", "", item.label));
+        option.dataset.product = item.id;
+        option.setAttribute("aria-pressed", "false");
+        options.append(option);
+      }
+      const rules = el("p", "hint", preset.rules + " " + ui.keysHint.replace("{n}", total));
+
+      // 2단계: 게임 판(점수판, 막대 줄, 가운데 큰 글자)
+      const arcade = el("div", "arcade");
+      arcade.dataset.motion = reduced ? "reduced" : "fall";
+      const scoreText = el("b", "", "0");
+      const bestText = el("b", "", "-");
+      const hudScore = el("div", "hud-item");
+      hudScore.append(el("small", "", ui.hudScore), scoreText);
+      const hudBest = el("div", "hud-item");
+      hudBest.append(el("small", "", ui.hudBest), bestText);
+      const dots = el("div", "hud-dots");
+      for (let i = 0; i < total; i += 1) dots.append(el("i"));
+      const hud = el("div", "hud");
+      hud.append(hudScore, dots, hudBest);
+      const field = el("div", "field");
+      field.style.setProperty("--lanes", total);
+      field.setAttribute("aria-hidden", "true");
+      const lanes = [];
+      for (let i = 0; i < total; i += 1) {
+        const lane = el("div", "lane");
+        lane.dataset.index = String(i);
+        const stick = el("div", "stick");
+        const key = el("span", "lane-key", String(i + 1));
+        lane.append(stick, key);
+        field.append(lane);
+        lanes.push({ lane, stick, key, y:0 });
+      }
+      // 점수 칸: 막대 끝이 어느 칸에 있을 때 잡았는지 보여 준다. 위 칸일수록 점수가 높다.
+      const zones = el("div", "zones");
+      for (const id of [...CONFIG.grades.map((grade) => grade.id), "close"]) {
+        const band = el("div", "zone", "+" + CONFIG.points[id]);
+        band.dataset.grade = id;
+        zones.append(band);
+      }
+      field.prepend(zones);
+      const banner = el("div", "banner");
+      arcade.append(hud, field, banner);
+      const status = el("p", "arcade-status", reduced ? ui.reducedIntro : preset.rules);
+      status.setAttribute("role", "status");
+
+      // 누르는 순간 바로 판정하려고 click 대신 pointerdown을 씁니다.
+      field.addEventListener("pointerdown", (event) => {
+        const lane = event.target.closest(".lane");
+        if (!lane) return;
+        event.preventDefault();
+        press(Number(lane.dataset.index));
+      });
+      pressLane = press;
+
+      function flash(node, className) {
+        node.classList.remove(className);
+        void node.offsetWidth;
+        node.classList.add(className);
+      }
+
+      function popup(index, text, tone) {
+        const { lane, stick, y } = lanes[index];
+        const note = el("span", "pop", text);
+        note.dataset.tone = tone;
+        note.style.top = Math.max(20, Math.min(stick.offsetTop + stick.offsetHeight + y + 6, field.clientHeight - 70)) + "px";
+        field.append(note);
+        // 가장자리 줄에서도 말풍선이 판 밖으로 잘리지 않게 가운데 위치를 판 안쪽으로 당긴다.
+        const half = note.offsetWidth / 2 + 6;
+        note.style.left = Math.max(half, Math.min(lane.offsetLeft + lane.offsetWidth / 2, field.clientWidth - half)) + "px";
+        setTimeout(() => note.remove(), 900);
+      }
+
+      function layoutZones() {
+        // 막대 끝(처음 위치)부터 번호 버튼 바로 위 바닥까지를 0~1로 나눈다. 판 크기가 바뀌어도 떨어질 때마다 다시 잰다.
+        const { stick, key } = lanes[0];
+        const top = stick.offsetTop + stick.offsetHeight;
+        const travel = key.offsetTop - 8 - top;
+        // 맨 위 headroom 만큼은 칸을 그리지 않고 비워 둔다(gradeFor와 같은 규칙).
+        const room = CONFIG.headroom || 0;
+        let from = 0;
+        [...zones.children].forEach((band, i) => {
+          const to = i < CONFIG.grades.length ? CONFIG.grades[i].zone : 1;
+          band.style.top = top + (room + from * (1 - room)) * travel + "px";
+          band.style.height = (to - from) * (1 - room) * travel + "px";
+          from = to;
+        });
+        return travel;
+      }
+
+      function begin() {
+        if (phase !== "ready" || !product) return;
+        phase = "playing";
+        play.dataset.phase = "game";
+        for (const { stick } of lanes) {
+          stick.style.setProperty("--product-color", product.color);
+          stick.dataset.shape = product.shape;
+          stick.replaceChildren(el("span", "stick-mark", product.mark));
+        }
+        window.scrollTo(0, 0);
+        layoutZones();
+        countdown(3);
+      }
+
+      function countdown(count) {
+        banner.replaceChildren(el("span", "", count > 0 ? String(count) : ui.go));
+        timer = setTimeout(() => {
+          if (version !== currentVersion) return;
+          if (count > 0) {
+            countdown(count - 1);
+            return;
+          }
+          banner.replaceChildren();
+          running = true;
+          queueDrop();
+        }, count > 0 ? 650 : 500);
+      }
+
+      function queueDrop() {
+        if (records.length === total) {
+          end();
+          return;
+        }
+        // 다음 막대가 언제 떨어질지 모르게 기다리는 시간을 매번 다르게 합니다.
+        const [min, max] = CONFIG.delayMs;
+        timer = setTimeout(drop, min + Math.random() * (max - min));
+      }
+
+      function drop() {
+        if (version !== currentVersion) return;
+        const index = order[records.length];
+        live = { index, startedAt:performance.now(), fallMs:fallMsFor(records.length), travel:layoutZones() };
+        lanes[index].lane.dataset.state = "falling";
+        status.textContent = ui.liveSignal.replace("{n}", index + 1);
+        if (reduced) timer = setTimeout(() => resolve(null), live.fallMs);
+        else frame = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (version !== currentVersion || !live) return;
+        const progress = (now - live.startedAt) / live.fallMs;
+        // 가속 낙하: 떨어진 거리는 시간의 제곱에 비례합니다. 1이 되면 막대 끝이 바닥(번호 버튼 위)에 닿아 놓친 것입니다.
+        const item = lanes[live.index];
+        item.y = Math.min(progress, 1) ** 2 * live.travel;
+        item.stick.style.transform = "translateY(" + item.y + "px)";
+        if (progress >= 1) resolve(null);
+        else frame = requestAnimationFrame(tick);
+      }
+
+      function press(index) {
+        if (version !== currentVersion || !running) return;
+        const now = performance.now();
+        if (now < stunnedUntil) return;
+        flash(lanes[index].lane, "tap");
+        if (live && live.index === index) {
+          resolve(now - live.startedAt);
+          return;
+        }
+        // 헛손질: 떨어지지 않는 줄을 누르면 잠깐 손이 묶입니다. 아무 줄이나 연타하는 것을 막습니다.
+        stunnedUntil = now + CONFIG.wrongTapMs;
+        combo = 0;
+        arcade.dataset.stun = "true";
+        setTimeout(() => delete arcade.dataset.stun, CONFIG.wrongTapMs);
+        popup(index, ui.wrongTap, "bad");
+      }
+
+      function resolve(reaction) {
+        if (!live) return;
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        const { index, fallMs } = live;
+        live = null;
+        const grade = reaction === null ? "miss" : gradeFor(Math.min(reaction / fallMs, 1) ** 2);
+        const ms = reaction === null ? null : Math.round(reaction);
+        records.push({ grade, ms });
+        lanes[index].lane.dataset.state = grade === "miss" ? "missed" : "caught";
+        lanes[index].lane.dataset.grade = grade;
+        dots.children[records.length - 1].dataset.grade = grade;
+        score += CONFIG.points[grade];
+        scoreText.textContent = String(score);
+        flash(scoreText, "bump");
+        const caught = records.filter((record) => record.ms !== null);
+        if (caught.length) bestText.textContent = seconds(Math.min(...caught.map((record) => record.ms)));
+        combo = grade === "miss" ? 0 : combo + 1;
+        const label = grade === "miss" ? preset.marks.miss : "+" + CONFIG.points[grade] + " " + preset.marks[grade];
+        popup(index, combo >= 2 ? label + " · " + ui.combo.replace("{n}", combo) : label, grade === "miss" ? "bad" : grade);
+        if (grade === "lightning") flash(arcade, "shake");
+        status.textContent = ms === null ? preset.marks.miss : preset.marks[grade] + " · " + seconds(ms);
+        queueDrop();
+      }
+
+      function end() {
+        running = false;
+        banner.replaceChildren(el("span", "", ui.gameOver));
+        timer = setTimeout(() => {
+          if (version !== currentVersion) return;
+          const caught = records.filter((record) => record.ms !== null);
+          const summary = el("div", "rounds");
+          const list = el("ol", "rounds-list");
+          for (const record of records) {
+            const row = el("li");
+            row.dataset.grade = record.grade;
+            row.append(el("b", "", preset.marks[record.grade]), el("span", "", record.ms === null ? "-" : seconds(record.ms)));
+            list.append(row);
+          }
+          summary.append(el("p", "rounds-title", ui.roundsTitle), list);
+          finishRound(
+            {
+              title:product.label + " · " + score + preset.scoreUnit,
+              copy:preset.resultCopy.replace("{total}", total).replace("{caught}", caught.length),
+              mark:product.mark, image:product.image, ref:product.id + ":" + score,
+              product:product.label, score
+            },
+            {
+              product_id:product.id, score, attempts:records.map((record) => record.grade),
+              reaction_ms:records.map((record) => record.ms), motion_mode:reduced ? "reduced" : "fall"
+            },
+            summary
+          );
+        }, 1000);
+      }
+
+      play.append(pick, rules, start, arcade, status);
+    }
+
+    function readSharedResult(value) {
+      const code = /^(?:([a-z0-9_-]+):)?(0|[1-9]\d{0,3})$/.exec(value);
+      if (!code) return null;
+      const [, id, score] = code;
+      const possibleScores = Array.from({ length:CONFIG.sticks }).reduce((previous) =>
+        [...new Set(previous.flatMap((total) => Object.values(CONFIG.points).map((points) => total + points)))], [0]);
+      if (!possibleScores.includes(Number(score))) return null;
+      if (!id) return ui.legacyIncomingCopy.replace("{score}", score);
+      const product = preset.products.find((item) => item.id === id);
+      if (!product) return null;
+      const label = product.label.trim();
+      const syllable = label.charCodeAt(label.length - 1) - 0xac00;
+      const final = syllable % 28;
+      const suffix = syllable >= 0 && syllable < 11172 && final !== 0 && final !== 8 ? "으로" : "로";
+      return preset.incomingCopy.replace("{product}", () => product.label + suffix).replace("{score}", score);
+    }
+
+    const byId = (id) => document.getElementById(id);
+    const ui = CONFIG.ui;
+    const request = new URLSearchParams(location.search);
+    const PLAYER_ID = /^[a-z0-9]{4}$/;
+    const player = playerId();
+    // 보낸 사람: 공유 링크의 from(공유한 손님 번호). 내 링크를 내가 열면 비운다.
+    const sharedFrom = PLAYER_ID.test(request.get("from") ?? "") && request.get("from") !== player ? request.get("from") : "";
+    let preset;
+    let phase = "ready";
+    let version = 0;
+    let roundId;
+    let latestResult;
+    const completedPresets = new Set();
+    let pressLane = null;
+    document.addEventListener("keydown", (event) => {
+      // PC: 숫자 키 1~5로 같은 번호 줄의 막대를 잡습니다.
+      const lane = Number(event.key) - 1;
+      if (!pressLane || event.repeat || !Number.isInteger(lane) || lane < 0 || lane >= CONFIG.sticks) return;
+      if (byId("app").dataset.step !== "play") return;
+      event.preventDefault();
+      pressLane(lane);
+    });
+    const colors = {
+      page:"--page", paper:"--paper", ink:"--ink", muted:"--muted", wash:"--wash",
+      hero:"--hero", heroGlow:"--heroGlow", heroInk:"--heroInk", accent:"--accent",
+      action:"--action", actionInk:"--actionInk", art:"--art", artAlt:"--artAlt"
+    };
+
+    function el(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function fillSlot(box, image, mark) {
+      // 네모칸: image에 주소가 있으면 그 이미지를, 비었거나 못 불러오면 mark 글자를 크게 보여 준다.
+      const fallback = el("span", "slot-mark", mark ?? "");
+      fallback.setAttribute("aria-hidden", "true");
+      if (!image) {
+        box.replaceChildren(fallback);
+        return box;
+      }
+      const picture = el("img");
+      picture.alt = "";
+      picture.addEventListener("error", () => picture.replaceWith(fallback), { once:true });
+      picture.src = image;
+      box.replaceChildren(picture);
+      return box;
+    }
+
+    function brandLine(node) {
+      // 가게 이름 앞에 로고(CONFIG의 logo)를 붙인다. 비었거나 못 불러오면 이름만 보인다.
+      node.replaceChildren(preset.brand);
+      if (!preset.logo) return;
+      const logo = el("img", "brand-logo");
+      logo.alt = "";
+      logo.addEventListener("error", () => logo.remove(), { once:true });
+      logo.src = preset.logo;
+      node.prepend(logo);
+    }
+
+    function applyDesign(design) {
+      // 디자인 값: 글꼴(family, css 주소)과 모서리(button, card px)를 화면 전체에 입힌다.
+      const font = design.font ?? {};
+      if (font.css) byId("font-css").href = font.css;
+      if (font.family) document.documentElement.style.setProperty("--font", JSON.stringify(font.family));
+      const radius = design.radius ?? {};
+      if (Number.isFinite(radius.button)) document.documentElement.style.setProperty("--r-btn", radius.button + "px");
+      if (Number.isFinite(radius.card)) document.documentElement.style.setProperty("--r-card", radius.card + "px");
+    }
+
+    function showStep(step) {
+      // 한 화면씩 보여 준다: intro(소개) → play(게임) → loading(잠깐) → result(결과)
+      byId("app").dataset.step = step;
+      window.scrollTo(0, 0);
+    }
+
+    function action(label, className, handler) {
+      const button = el("button", className, label);
+      button.type = "button";
+      button.addEventListener("click", handler);
+      return button;
+    }
+
+    function playerId() {
+      // 손님 번호: 기기마다 한 번 만드는 임의 4자. 이름·연락처 대신 이 번호로 누가 누구에게 보냈는지 본다.
+      try {
+        const key = CONFIG.storagePrefix + ":player";
+        let id = localStorage.getItem(key) ?? "";
+        if (!/^[a-z0-9]{4}$/.test(id)) {
+          const letters = "abcdefghijkmnpqrstuvwxyz23456789";
+          id = Array.from({ length:4 }, () => letters[Math.floor(Math.random() * letters.length)]).join("");
+          localStorage.setItem(key, id);
+        }
+        return id;
+      } catch {
+        return "";
+      }
+    }
+
+    function sendRecord(event, card) {
+      // 시트 기록: CONFIG.sheet(…/exec 주소)가 있을 때만 한 줄을 보낸다. 실패해도 손님 화면은 그대로 진행한다.
+      if (!CONFIG.sheet || !card) return;
+      const body = JSON.stringify({
+        game:CONFIG.game, event, player, from:sharedFrom, via:incoming().source, product:card.product, score:card.score
+      });
+      try {
+        fetch(CONFIG.sheet, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain" }, body }).catch(() => {});
+      } catch {
+        // 주소가 잘못돼도 게임은 계속한다.
+      }
+    }
+
+    function incoming() {
+      const source = request.get("via");
+      const requestedPreset = request.get("p") ?? CONFIG.presets[0].id;
+      if (requestedPreset !== preset.id) return { source:"direct", ref_code:null };
+      if (source === "qr" || source === "sns") return { source, ref_code:null };
+      if (source === "share") {
+        const ref = request.get("r");
+        if (ref && readSharedResult(ref)) return { source:"share", ref_code:ref };
+      }
+      return { source:"direct", ref_code:null };
+    }
+
+    function renderIncoming() {
+      const info = incoming();
+      const preview = info.ref_code ? readSharedResult(info.ref_code) : null;
+      byId("incoming").hidden = !preview;
+      if (!preview) return;
+      byId("incoming-title").textContent = preset.incomingTitle;
+      byId("incoming-copy").textContent = preview;
+      byId("start").textContent = preset.incomingAction;
+    }
+
+    function saveEntry(entry) {
+      // 심화 연결: 이 함수 안의 쓰기만 Supabase insert로 교체합니다.
+      // 같은 round_id에는 데이터베이스에도 고유 제약을 둡니다.
+      const key = CONFIG.storagePrefix + ":" + entry.round_id;
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(entry));
+    }
+
+    async function finishRound(card, gameData, extra) {
+      if (phase !== "playing") return;
+      const currentVersion = version;
+      phase = "done";
+      latestResult = card;
+      sendRecord("게임 끝", card);
+      const origin = completedPresets.has(preset.id) ? { source:"replay", ref_code:null } : incoming();
+      completedPresets.add(preset.id);
+      const entry = {
+        round_id:roundId, game:CONFIG.game, event_id:preset.id, config_version:CONFIG.configVersion,
+        ...origin, ...gameData, played_at:new Date().toISOString()
+      };
+      let stored = true;
+      try {
+        await saveEntry(entry);
+      } catch {
+        stored = false;
+      }
+      if (version !== currentVersion) return;
+      byId("preview").textContent = stored ? JSON.stringify(entry, null, 2) : ui.savedFail;
+      byId("result-eye").textContent = preset.brand + " · " + preset.resultLabel;
+      fillSlot(byId("result-mark"), card.image, card.mark);
+      byId("result-title").textContent = card.title;
+      byId("result-copy").textContent = card.copy;
+      if (extra) {
+        byId("result-extra").replaceChildren(extra);
+        byId("result-extra").hidden = false;
+      }
+      byId("share-status").textContent = stored ? "" : ui.savedFail;
+      byId("play").hidden = true;
+      byId("game-badge").textContent = ui.complete;
+      byId("result").hidden = false;
+      byId("loading-brand").textContent = preset.brand;
+      if (preset.ad) await showAd(preset.ad);
+      else {
+        showStep("loading");
+        await new Promise((done) => setTimeout(done, CONFIG.loadingMs));
+      }
+      if (version !== currentVersion) return;
+      showStep("result");
+      byId("result-title").focus({ preventScroll:true });
+    }
+
+    function showAd(ad) {
+      // 결과 직전 광고: 가게가 알리고 싶은 소식을 보여 주고, seconds초가 지나면 결과 보기 버튼이 열린다.
+      const next = byId("ad-next");
+      byId("ad-tag").textContent = ui.adTag;
+      brandLine(byId("ad-brand"));
+      fillSlot(byId("ad-art"), ad.image, ad.mark);
+      byId("ad-title").textContent = ad.title;
+      byId("ad-copy").textContent = ad.copy;
+      const cta = byId("ad-cta");
+      let clicked = false;
+      cta.hidden = !ad.cta;
+      cta.textContent = ad.cta ?? "";
+      cta.href = ad.link || "#";
+      byId("ad-note").textContent = "";
+      cta.onclick = (event) => {
+        // 광고 버튼: 누르면 시트에 ‘광고 클릭’ 한 줄, link가 있으면 새 창으로 연다.
+        if (!clicked) sendRecord("광고 클릭", latestResult);
+        clicked = true;
+        if (!ad.link) {
+          event.preventDefault();
+          byId("ad-note").textContent = ui.adNoLink;
+        }
+      };
+      showStep("ad");
+      return new Promise((done) => {
+        let left = ad.seconds ?? 3;
+        const count = () => {
+          next.disabled = left > 0;
+          next.textContent = left > 0 ? ui.adWait.replace("{s}", left) : ui.adDone;
+          if (left-- > 0) setTimeout(count, 1000);
+        };
+        next.onclick = () => done();
+        count();
+      });
+    }
+
+    async function shareResult() {
+      if (phase !== "done") return;
+      const currentVersion = version;
+      const url = new URL(location.href);
+      const params = { p:preset.id, via:"share", r:latestResult.ref };
+      if (player) params.from = player;
+      url.search = new URLSearchParams(params).toString();
+      url.hash = "";
+      const message = { title:preset.brand, text:latestResult.title + " · " + preset.shareText, url:url.href };
+      const local = url.protocol === "file:";
+      if (!local && navigator.share) {
+        try {
+          await navigator.share(message);
+          sendRecord("공유", latestResult);
+          if (version === currentVersion) byId("share-status").textContent = ui.shared;
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") {
+            if (version === currentVersion) byId("share-status").textContent = ui.shareCancelled;
+            return;
+          }
+        }
+      }
+      if (version !== currentVersion) return;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        sendRecord("공유", latestResult);
+        if (version === currentVersion) byId("share-status").textContent = local ? ui.localCopied : ui.copied;
+      } catch {
+        if (version !== currentVersion) return;
+        const input = byId("share-url");
+        input.value = url.href;
+        byId("manual-copy").hidden = false;
+        input.select();
+        sendRecord("공유", latestResult);
+        byId("share-status").textContent = local ? ui.localManual : ui.manual;
+      }
+    }
+
+    function resetRound() {
+      version += 1;
+      phase = "ready";
+      roundId = typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      byId("game-badge").textContent = preset.badge;
+      byId("play").hidden = false;
+      byId("play").replaceChildren();
+      byId("result").hidden = true;
+      byId("result-extra").hidden = true;
+      byId("result-extra").replaceChildren();
+      byId("operator").open = false;
+      byId("preview").textContent = ui.noEntry;
+      byId("share-status").textContent = "";
+      byId("manual-copy").hidden = true;
+      renderGame();
+    }
+
+    function selectPreset(index) {
+      if (preset === CONFIG.presets[index]) return;
+      preset = CONFIG.presets[index];
+      for (const [key, variable] of Object.entries(colors)) {
+        document.body.style.setProperty(variable, preset.colors[key]);
+      }
+      // 탭 제목: CONFIG.pageTitle이 있으면 그것을, 없으면 게임 제목 | 가게 이름을 쓴다.
+      document.title = CONFIG.pageTitle || preset.title.replaceAll("\n", " ") + " | " + preset.brand;
+      for (const key of ["brand", "category", "title", "subtitle"]) byId(key).textContent = preset[key];
+      brandLine(byId("brand"));
+      // 첫 화면 네모칸: preset.image가 있으면 그 이미지를, 비었거나 못 불러오면 기본 그림을 보여 준다.
+      const cover = byId("cover");
+      const art = document.querySelector("#intro .art");
+      cover.onerror = () => { cover.hidden = true; art.hidden = false; };
+      cover.hidden = !preset.image;
+      art.hidden = Boolean(preset.image);
+      if (preset.image) cover.src = preset.image;
+      byId("game-title").textContent = preset.gameTitle;
+      for (const button of byId("preset-buttons").querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.preset) === index));
+      }
+      byId("start").textContent = ui.start;
+      renderIncoming();
+      resetRound();
+      showStep("intro");
+    }
+
+    for (const [id, key] of Object.entries({
+      back:"back", demo:"demo", "preset-label":"presets", "result-demo":"demo",
+      share:"share", again:"again", "operator-label":"operator", footer:"footer", "copy-label":"copyLabel"
+    })) byId(id).textContent = ui[key];
+    byId("preset-switch").hidden = !CONFIG.showPresetSwitch;
+    byId("back").hidden = CONFIG.showBack === false;
+    if (CONFIG.sheet) byId("footer").textContent = ui.footerSheet;
+    applyDesign(CONFIG.design ?? {});
+    byId("operator").hidden = !CONFIG.showOperatorView;
+    CONFIG.presets.forEach((item, index) => {
+      const button = action(item.industry, "", () => selectPreset(index));
+      button.dataset.preset = index;
+      byId("preset-buttons").append(button);
+    });
+    byId("share").addEventListener("click", shareResult);
+    byId("again").addEventListener("click", () => {
+      resetRound();
+      showStep("play");
+      byId("play").querySelector("button")?.focus({ preventScroll:true });
+    });
+    byId("start").addEventListener("click", () => {
+      showStep("play");
+      byId("play").querySelector("button")?.focus({ preventScroll:true });
+    });
+    byId("step-back").setAttribute("aria-label", ui.home);
+    byId("step-back").addEventListener("click", () => {
+      resetRound();
+      showStep("intro");
+    });
+    byId("loading-text").textContent = ui.loading;
+    const requested = CONFIG.showPresetSwitch ? CONFIG.presets.findIndex((item) => item.id === request.get("p")) : -1;
+    selectPreset(Math.max(0, requested));
+  </script>
+</body>
+</html>
